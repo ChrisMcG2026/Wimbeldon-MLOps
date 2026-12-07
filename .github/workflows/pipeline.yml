@@ -1,0 +1,81 @@
+name: ML Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths: ["WimbeldonMLOps.py", "app.py", "test_app.py", "Dockerfile", "requirements.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  train-and-test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Create Virtual Environment & Install Dependencies
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install -r requirements.txt
+
+      - name: Clean the data and train the model
+        run: |
+          source .venv/bin/activate
+          python WimbeldonMLOps.py
+
+      - name: Run Unit Tests
+        run: |
+          source .venv/bin/activate
+          pytest -v
+
+      - name: Upload the model
+        uses: actions/upload-artifact@v6
+        with:
+          name: model
+          path: model.pkl
+
+  build-and-push:
+    needs: train-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Download the model
+        uses: actions/download-artifact@v6
+        with:
+          name: model
+
+      - name: Login to Docker
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+      - name: Build image
+        run: docker build . -t ${{ secrets.DOCKER_HUB_USERNAME }}/wimbledon-app:${{ github.run_number }}
+
+      - name: Push image to Docker Hub
+        run: docker push ${{ secrets.DOCKER_HUB_USERNAME }}/wimbledon-app:${{ github.run_number }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Update the image tag for Argo CD
+        run: |
+          sed -i "s#image: .*#image: ${{ secrets.DOCKER_HUB_USERNAME }}/wimbledon-app:${{ github.run_number }}#" k8s/deployment.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git commit -am "Deploy image ${{ github.run_number }}"
+          git pull --rebase origin main
+          git push
