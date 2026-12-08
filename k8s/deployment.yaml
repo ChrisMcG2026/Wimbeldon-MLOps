@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: wimbledon-app
-          image: chrismc2026/wimbledon-app:1
+          image: chrismc2026/wimbledon-app:2
           ports:
             - containerPort: 5000
