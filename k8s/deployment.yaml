@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wimbledon-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wimbledon-app
+  template:
+    metadata:
+      labels:
+        app: wimbledon-app
+    spec:
+      containers:
+        - name: wimbledon-app
+          image: chrismc2026/wimbledon-app:latest
+          ports:
+            - containerPort: 5000

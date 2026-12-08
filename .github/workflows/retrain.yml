@@ -1,0 +1,38 @@
+name: Drift Check and Retrain
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/**"]
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  check-drift:
+    runs-on: ubuntu-22.04
+    outputs:
+      drift: ${{ steps.check.outputs.drift }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - run: pip install -r requirements.txt
+      - run: python WimbeldonMLOps.py
+      - name: Compare the newest season with the older ones
+        id: check
+        run: python drift_check.py
+
+  retrain:
+    needs: check-drift
+    if: needs.check-drift.outputs.drift == 'true' || github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the ML Pipeline
+        run: gh workflow run pipeline.yml --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
