@@ -4,6 +4,9 @@ Predicts how many **aces** a player serves in a Wimbledon match, and automates t
 
 Final MLOps assessment – Big Data Architecture, ATU (December 2026).
 
+![Pipeline architecture](architecture.png)
+
+
 ## The model
 
 - Multiple linear regression from my Data Science CA3, rewritten from R into Python (`WimbeldonMLOps.py`).
