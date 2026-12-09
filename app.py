@@ -23,7 +23,7 @@ def home():
 
 
 
-@app.route("/predcit")
+@app.route("/predict")
 def predict():
     missing = [f for f in FEATURES if f not in request.args]
     if missing:
