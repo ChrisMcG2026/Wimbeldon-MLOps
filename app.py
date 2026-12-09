@@ -19,7 +19,7 @@ def to_value(text):
 
 @app.route("/")
 def home():
-    return f"Wimbledon aces predictor. Call /predict with: {', '.join(FEATURES)}"
+    return f"Wimbledon aces predictor V2. Call /predict with: {', '.join(FEATURES)}"
 
 
 
