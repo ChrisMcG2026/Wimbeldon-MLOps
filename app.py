@@ -19,11 +19,11 @@ def to_value(text):
 
 @app.route("/")
 def home():
-    return f"Wimbledon aces predictor. Call /predict with: {', '.join(FEATURES)}"
+    return f"Wimbledon aces predictor V2. Call /predict with: {', '.join(FEATURES)}"
 
 
 
-@app.route("/predict")
+@app.route("/predcit")
 def predict():
     missing = [f for f in FEATURES if f not in request.args]
     if missing:
